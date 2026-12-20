@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101820"><title>فِت بلس</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<style>
+:root{--bg:#101820;--sf:#18242e;--sf2:#1f2f3b;--tx:#eef3f6;--mu:#8da2b0;--ac:#ffb627;--ok:#3ddc97;--bad:#ff5a5f;--r:18px}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 "Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;padding-bottom:90px;min-height:100vh}
+main{max-width:520px;margin:auto;padding:max(14px,env(safe-area-inset-top)) 14px 0}
+h2{font-size:22px;margin:6px 0 12px}h3{font-size:17px;margin:14px 0 8px}
+.m{color:var(--mu);font-size:13px}.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}
+.card{background:var(--sf);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.hero{display:grid;place-items:center;padding:18px 14px 12px;position:relative}
+.hero .n{position:absolute;top:50%;left:50%;transform:translate(-50%,-52%);text-align:center}
+.hero .n b{font-size:44px;line-height:1;display:block}
+.bar{height:8px;background:var(--sf2);border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;border-radius:9px;background:var(--ac)}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.warn{background:#3a1c20;border:1px solid var(--bad);color:#ffc9cb;border-radius:var(--r);padding:12px;margin-bottom:12px}
+.okb{background:#12302a;border:1px solid var(--ok);color:#bff3dc;border-radius:var(--r);padding:12px;margin-bottom:12px}
+input,select{width:100%;background:var(--sf2);border:1px solid #2c4150;color:var(--tx);border-radius:12px;padding:12px;font:inherit}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--ac)}
+.b{background:var(--ac);color:#241a00;border:0;border-radius:14px;padding:13px 16px;font:700 16px inherit;width:100%;cursor:pointer}
+.b2{background:var(--sf2);color:var(--tx);border:0;border-radius:12px;padding:10px 14px;font:inherit;cursor:pointer}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}.chips button{flex:none}
+.chips .on,.b2.on{background:var(--ac);color:#241a00;font-weight:700}
+.it{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #243642;cursor:pointer}
+.it:last-child{border:0}.it b{color:var(--ac)}.x{color:var(--bad);background:none;border:0;font-size:18px;padding:4px 8px;cursor:pointer}
+nav{position:fixed;bottom:0;inset-inline:0;background:#0c131a;border-top:1px solid #1f2f3b;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav div{display:flex;max-width:520px;width:100%}
+nav button{flex:1;background:none;border:0;color:var(--mu);padding:10px 2px 8px;font:12px inherit;cursor:pointer}
+nav button span{display:block;font-size:21px}nav .on{color:var(--ac)}
+#sh{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;z-index:9}
+#sh.on{display:flex}#shc{background:var(--sf);width:100%;max-width:520px;margin:auto;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+#shc>*{margin-bottom:10px}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ok);color:#06251a;padding:10px 18px;border-radius:30px;font-weight:700;z-index:99;display:none}
+.pv{width:100%;max-height:200px;object-fit:cover;border-radius:14px}
+.big{font-size:30px;font-weight:800}.cols{display:flex;align-items:flex-end;gap:5px;height:110px}
+.cols div{flex:1;border-radius:6px 6px 0 0;background:var(--ac);min-height:3px}.cols .ov{background:var(--bad)}
+@media(prefers-reduced-motion:no-preference){.bar i,#ring{transition:all .6s}}
+</style></head><body>
+<main id="app"></main><div id="toast"></div>
+<div id="sh" onclick="if(event.target==this)shut()"><div id="shc"></div></div>
+<nav><div id="nv"></div></nav>
+<script>
+const $=s=>document.querySelector(s),dk=(d=new Date())=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+let S=Object.assign({goal:2000,sg:8000,key:'',custom:[],days:{}},JSON.parse(localStorage.fitplus||'{}'));
+const save=()=>localStorage.fitplus=JSON.stringify(S),D=(k=dk())=>S.days[k]||(S.days[k]={food:[],steps:0,ex:[]});
+let tab='home',meal='فطور',q='',cur=dk(),mg='صدر',sel=null,run=false,lt=0,aiRes=null,aiImg='';
+const MEALS=['فطور','غداء','عشاء','سناك'];
+const FOODS=`خبز أبيض|265|9|49|3
+خبز كامل|247|13|41|4
+مطلوع|270|8|50|4
+أرز مطبوخ|130|2.7|28|.3
+معكرونة مطبوخة|158|5.8|31|.9
+كسكس مطبوخ|112|3.8|23|.2
+بطاطس مسلوقة|87|1.9|20|.1
+بطاطس مقلية|312|3.4|41|15
+شوفان|389|17|66|7
+عدس مطبوخ|116|9|20|.4
+حمص مطبوخ|164|9|27|2.6
+فاصولياء مطبوخة|127|8.7|23|.5
+فول مدمس|110|8|19|.4
+صدر دجاج مشوي|165|31|0|3.6
+دجاج مقلي|246|24|8|13
+لحم بقر مطبوخ|250|26|0|15
+لحم غنم مشوي|294|25|0|21
+كبدة|175|27|4|5
+كفتة|250|17|5|18
+سمك مشوي|140|24|0|5
+تونة معلبة|116|26|0|1
+سردين|208|25|0|11
+جمبري|99|24|.2|.3
+بيض مسلوق|155|13|1.1|11
+بيض مقلي|196|14|1|15
+حليب كامل|61|3.2|4.8|3.3
+زبادي|61|3.5|4.7|3.3
+جبن أبيض|264|14|4|21
+جبن شدر|403|25|1.3|33
+زبدة|717|.9|.1|81
+زيت زيتون|884|0|0|100
+لوز|579|21|22|50
+جوز|654|15|14|65
+فول سوداني|567|26|16|49
+تمر|282|2.5|75|.4
+تفاح|52|.3|14|.2
+موز|89|1.1|23|.3
+برتقال|47|.9|12|.1
+عنب|69|.7|18|.2
+بطيخ أحمر|30|.6|8|.2
+بطيخ أصفر|34|.8|8|.2
+فراولة|32|.7|8|.3
+مشمش|48|1.4|11|.4
+تين|74|.8|19|.3
+رمان|83|1.7|19|1.2
+طماطم|18|.9|3.9|.2
+خيار|15|.7|3.6|.1
+جزر|41|.9|10|.2
+بصل|40|1.1|9|.1
+فلفل|31|1|6|.3
+خس|15|1.4|2.9|.2
+بروكلي|34|2.8|7|.4
+سبانخ|23|2.9|3.6|.4
+كوسة|17|1.2|3.1|.3
+باذنجان|25|1|6|.2
+زيتون|115|.8|6|11
+شوكولاتة|546|5|60|31
+بسكويت|450|6|70|17
+كيك|370|5|55|15
+مقروض|400|5|60|16
+قلب اللوز|450|9|55|22
+بقلاوة|430|6|50|24
+عسل|304|.3|82|0
+سكر|387|0|100|0
+مثلجات|207|3.5|24|11
+شيبس|536|7|53|35
+بيتزا|266|11|33|10
+برغر|295|17|24|14
+ساندويتش شاورما|215|14|17|10
+طاجين لحم بالبرقوق|180|14|12|9
+شخشوخة|150|7|20|5
+رشتة|160|8|22|5
+شوربة فريك|65|4|9|1.5
+حريرة|60|3|9|1.5
+بوراك|290|9|25|17
+كسكسي بالخضر واللحم|140|8|18|4
+عصير برتقال|45|.7|10|.2
+كولا|42|0|11|0
+قهوة بالحليب|40|2|4|1.5
+شاي بالسكر|30|0|7.5|0
+ماء|0|0|0|0`.split('\n').map(l=>{const a=l.split('|');return{n:a[0],k:+a[1],p:+a[2],c:+a[3],f:+a[4]}});
+const EX={صدر:[['ضغط بنش مسطح','4×10'],['ضغط دمبل مائل','4×10'],['تفتيح دمبل','3×12'],['ضغط تحت الصدر','3×12']],
+ظهر:[['سحب علوي','4×10'],['تجديف بار','4×10'],['تجديف دمبل','3×12'],['ديدليفت','4×6'],['سحب كابل جلوس','3×12']],
+أكتاف:[['ضغط أكتاف دمبل','4×10'],['رفرفة جانبية','4×15'],['رفرفة أمامية','3×12'],['رفرفة خلفية','3×15']],
+باي:[['باي بار','4×10'],['باي دمبل تبادلي','3×12'],['باي هامر','3×12'],['باي كابل','3×15']],
+تراي:[['تراي كابل','4×12'],['ضغط ضيق','4×10'],['تراي خلف الرأس','3×12'],['متوازي','3×10']],
+أرجل:[['سكوات','4×10'],['ضغط أرجل','4×12'],['طعنات أمامية','3×12'],['تبسيط أرجل','3×15'],['ثني أرجل','3×12']],
+بطن:[['كرنش','4×20'],['رفع الأرجل','3×15'],['بلانك','3×60ث'],['دوران روسي','3×20']]};
+const CAR=[['مشي سريع',5],['جري',10],['دراجة',8],['حبل القفز',12],['سباحة',9],['تمرين HIIT',12]];
+const all=()=>[...S.custom,...FOODS];
+const tot=d=>{const t={k:0,p:0,c:0,f:0,b:0};d.food.forEach(x=>{t.k+=x.k;t.p+=x.p;t.c+=x.c;t.f+=x.f});t.b=Math.round(d.ex.reduce((a,x)=>a+x.k,0)+d.steps*.04);return t};
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',1800)}
+const shut=()=>$('#sh').classList.remove('on'),open=h=>{$('#shc').innerHTML=h;$('#sh').classList.add('on')};
+function go(t){tab=t;render()}
+function nav(){const T=[['home','🏠','اليوم'],['add','🍽️','طعام'],['act','🏋️','نشاط'],['his','📊','السجل'],['set','⚙️','إعدادات']];
+$('#nv').innerHTML=T.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('')}
+function shift(n){const d=new Date(cur);d.setDate(d.getDate()+n);cur=dk(d);render()}
+function home(){const d=D(cur),t=tot(d),left=S.goal-t.k+t.b,pc=Math.min(t.k/(S.goal+t.b),1),C=339.3,over=left<0;
+const mac=[['بروتين',t.p,'#4cc9f0'],['كربوهيدرات',t.c,'#ffb627'],['دهون',t.f,'#ff7b9c']];
+return `<div class="row sp"><button class=b2 onclick="shift(-1)">›</button><div style="text-align:center"><h2 style="margin:0">${cur==dk()?'اليوم':cur}</h2><span class=m>${cur}</span></div><button class=b2 onclick="shift(1)">‹</button></div>
+<div class="card hero"><svg width=190 height=190 viewBox="0 0 120 120"><circle cx=60 cy=60 r=54 fill=none stroke="#1f2f3b" stroke-width=10 /><circle id=ring cx=60 cy=60 r=54 fill=none stroke="${over?'#ff5a5f':'#3ddc97'}" stroke-width=10 stroke-linecap=round stroke-dasharray=${C} stroke-dashoffset=${C*(1-pc)} transform="rotate(-90 60 60)"/></svg>
+<div class=n><b style="color:${over?'var(--bad)':'var(--tx)'}">${Math.abs(Math.round(left))}</b><span class=m>${over?'سعرة فوق هدفك':'سعرة متبقية'}</span></div></div>
+${over?`<div class=warn>⚠️ تجاوزت هدفك اليومي (${S.goal}) بمقدار ${Math.round(-left)} سعرة.</div>`:t.k?`<div class=okb>✅ ما زلت ضمن هدفك. أكلت ${Math.round(t.k)} من ${S.goal+t.b}.</div>`:''}
+<div class=g3 style="margin-bottom:12px"><div class=card style="margin:0"><span class=m>مأكول</span><div class=big>${Math.round(t.k)}</div></div><div class=card style="margin:0"><span class=m>محروق</span><div class=big>${t.b}</div></div><div class=card style="margin:0"><span class=m>خطوات</span><div class=big>${d.steps}</div></div></div>
+<div class=card>${mac.map(m=>`<div class="row sp m"><span>${m[0]}</span><span>${Math.round(m[1])} غ</span></div><div class=bar><i style="width:${Math.min(m[1]/(m[0]=='بروتين'?150:m[0]=='دهون'?80:300)*100,100)}%;background:${m[2]}"></i></div>`).join('<div style=height:8px></div>')}</div>
+${MEALS.map(m=>{const l=d.food.map((x,i)=>({...x,i})).filter(x=>x.m==m);return `<div class=card><div class="row sp"><b>${m}</b><span class=m>${Math.round(l.reduce((a,x)=>a+x.k,0))} سعرة</span></div>${l.map(x=>`<div class=it onclick="return false"><span>${x.n} <span class=m>${x.g}غ</span></span><span><b>${x.k}</b><button class=x onclick="del(${x.i})">✕</button></span></div>`).join('')||'<p class=m>لم تضف شيئًا بعد</p>'}</div>`}).join('')}`}
+function del(i){D(cur).food.splice(i,1);save();render()}
+function add(){const f=all().filter(x=>x.n.includes(q)).slice(0,40);
+return `<h2>إضافة طعام</h2><div class=chips>${MEALS.map(m=>`<button class="b2 ${m==meal?'on':''}" onclick="meal='${m}';render()">${m}</button>`).join('')}</div>
+<div class=card><input id=qs placeholder="ابحث: دجاج، كسكس، تفاح..." value="${q}" oninput="q=this.value;lst()"><div style=height:10px></div>
+<label class=b style="display:block;text-align:center;cursor:pointer">📷 صوّر طعامك<input type=file accept="image/*" capture=environment hidden onchange="cam(this.files[0])"></label></div>
+<div id=ai></div><div class=card id=ls></div>
+<details class=card><summary>➕ أضف طعامًا خاصًا بك</summary><div style=height:10px></div><input id=cn placeholder="الاسم"><div class=g2 style=margin-top:8px><input id=ck type=number placeholder="سعرات/100غ"><input id=cp type=number placeholder="بروتين"><input id=cc type=number placeholder="كربوهيدرات"><input id=cf type=number placeholder="دهون"></div><button class=b style=margin-top:10px onclick="cust()">حفظ الطعام</button></details>`}
+function lst(){const f=all().filter(x=>x.n.includes(q)).slice(0,40);$('#ls').innerHTML=f.map(x=>`<div class=it onclick="pick('${x.n}')"><span>${x.n}</span><span class=m><b>${x.k}</b> /100غ</span></div>`).join('')||'<p class=m>لا نتيجة. أضفه كطعام خاص بك بالأسفل.</p>'}
+function cust(){const n=$('#cn').value.trim(),k=+$('#ck').value;if(!n||!k)return toast('أدخل الاسم والسعرات');S.custom.unshift({n,k,p:+$('#cp').value||0,c:+$('#cc').value||0,f:+$('#cf').value||0});save();toast('تم الحفظ');render()}
+function pick(n){sel=all().find(x=>x.n==n);open(`<h3>${sel.n}</h3><p class=m>لكل 100غ: ${sel.k} سعرة · بروتين ${sel.p} · كربوهيدرات ${sel.c} · دهون ${sel.f}</p><input id=gr type=number inputmode=decimal value=100 oninput=pv()><div class=big id=pw style="color:var(--ac)"></div><button class=b onclick="addF()">أضف إلى ${meal}</button>`);pv()}
+function pv(){$('#pw').textContent=Math.round(sel.k*(+$('#gr').value||0)/100)+' سعرة'}
+function addF(){const g=+$('#gr').value||0,r=x=>Math.round(x*g/10)/10;D(cur).food.push({n:sel.n,g,k:Math.round(sel.k*g/100),p:r(sel.p),c:r(sel.c),f:r(sel.f),m:meal});save();shut();toast('✓ تمت الإضافة');render()}
+function rs(file){return new Promise(r=>{const i=new Image();i.onload=()=>{const s=Math.min(1,768/i.width),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.7))};i.src=URL.createObjectURL(file)})}
+async function cam(file){if(!file)return;aiImg=await rs(file);const box=$('#ai');
+box.innerHTML=`<div class=card><img class=pv src="${aiImg}">${S.key?'<p class=m style=margin-top:8px>⏳ جاري تحليل الصورة...</p>':'<p class=m style=margin-top:8px>للتحليل التلقائي أضف مفتاح Gemini المجاني من الإعدادات. حاليًا اختر الطعام من القائمة بالأسفل.</p>'}</div>`;
+if(!S.key)return;try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+S.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'حلل صورة الطعام. أعد JSON فقط بدون شرح على شكل مصفوفة: [{"name":"اسم بالعربية","grams":وزن تقريبي,"kcal":سعرات تقريبية}] لكل صنف ظاهر.'},{inline_data:{mime_type:'image/jpeg',data:aiImg.split(',')[1]}}]}],generationConfig:{responseMimeType:'application/json'}})});
+const j=await r.json();aiRes=JSON.parse(j.candidates[0].content.parts[0].text);
+box.innerHTML=`<div class=card><img class=pv src="${aiImg}"><h3>التقدير التقريبي</h3>${aiRes.map((x,i)=>`<div class=it onclick="addAi(${i})"><span>${x.name} <span class=m>~${x.grams}غ</span></span><b>${x.kcal} +</b></div>`).join('')}<p class=m>اضغط على الصنف لإضافته. القيم تقريبية.</p></div>`}catch(e){box.innerHTML=`<div class=card><img class=pv src="${aiImg}"><p class=m style=margin-top:8px>تعذّر التحليل. تأكد من المفتاح والإنترنت، أو اختر يدويًا.</p></div>`}}
+function addAi(i){const x=aiRes[i];D(cur).food.push({n:x.name,g:Math.round(x.grams),k:Math.round(x.kcal),p:0,c:0,f:0,m:meal});save();toast('✓ تمت الإضافة');render()}
+function act(){const d=D(cur);return `<h2>النشاط والتمارين</h2>
+<div class=card><div class="row sp"><b>الخطوات</b><span class=m>الهدف ${S.sg}</span></div><div class=big id=sc>${d.steps}</div><div class=bar><i style="width:${Math.min(d.steps/S.sg*100,100)}%"></i></div><p class=m style=margin:6px>≈ ${Math.round(d.steps*.04)} سعرة · ${(d.steps*.75/1000).toFixed(1)} كم</p>
+<div class=g2><button class=b onclick="tg()">${run?'⏸ إيقاف العدّاد':'▶ تشغيل العدّاد'}</button><button class=b2 onclick="ms()">+ إضافة يدوية</button></div><p class=m style=margin-top:8px>العدّاد يعمل أثناء فتح التطبيق على الشاشة.</p></div>
+<div class=chips>${[...Object.keys(EX),'كارديو'].map(m=>`<button class="b2 ${m==mg?'on':''}" onclick="mg='${m}';render()">${m}</button>`).join('')}</div>
+<div class=card>${mg=='كارديو'?CAR.map(c=>`<div class=it onclick="car('${c[0]}',${c[1]})"><span>${c[0]}</span><span class=m>${c[1]} سعرة/دقيقة</span></div>`).join(''):EX[mg].map(e=>`<div class=it onclick="st('${e[0]}')"><span>${e[0]}</span><span class=m>${e[1]}</span></div>`).join('')}</div>
+<div class=card><b>تمارين اليوم</b>${d.ex.map((x,i)=>`<div class=it onclick="return false"><span>${x.n}</span><span><b>${x.k}</b><button class=x onclick="dx(${i})">✕</button></span></div>`).join('')||'<p class=m>اضغط على تمرين لتسجيله بعد إنهائه</p>'}</div>`}
+function st(n){D(cur).ex.push({n,k:25});save();toast('✓ سُجّل التمرين');render()}
+function car(n,r){open(`<h3>${n}</h3><input id=mn type=number inputmode=numeric value=20><p class=m>المدة بالدقائق</p><button class=b onclick="cs('${n}',${r})">تسجيل</button>`)}
+function cs(n,r){const m=+$('#mn').value||0;D(cur).ex.push({n:n+' '+m+' د',k:Math.round(m*r)});save();shut();render()}
+function dx(i){D(cur).ex.splice(i,1);save();render()}
+function ms(){open(`<h3>إضافة خطوات</h3><input id=ns type=number inputmode=numeric placeholder="عدد الخطوات"><button class=b onclick="D(cur).steps+=+$('#ns').value||0;save();shut();render()">إضافة</button>`)}
+function mv(e){const a=e.accelerationIncludingGravity;if(!a)return;const m=Math.hypot(a.x,a.y,a.z),n=Date.now();if(m>12.5&&n-lt>350){lt=n;D().steps++;save();const s=$('#sc');if(s&&cur==dk())s.textContent=D().steps}}
+async function tg(){if(run){removeEventListener('devicemotion',mv);run=false}else{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'&&await DeviceMotionEvent.requestPermission()!=='granted')return;addEventListener('devicemotion',mv);run=true}render()}
+function his(){const ks=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return dk(d)}),v=ks.map(k=>Math.round(tot(D(k)).k)),mx=Math.max(S.goal,...v);
+return `<h2>سجل الأيام</h2><div class=card><div class=m>آخر 14 يومًا (الأحمر = تجاوز الهدف)</div><div class=cols style=margin-top:10px>${v.map(x=>`<div class="${x>S.goal?'ov':''}" style="height:${x/mx*100}%"></div>`).join('')}</div></div>
+<div class=card>${Object.keys(S.days).sort().reverse().slice(0,30).map(k=>{const t=tot(S.days[k]);return `<div class=it onclick="cur='${k}';go('home')"><span>${k}</span><span class=m><b style="color:${t.k>S.goal?'var(--bad)':'var(--ok)'}">${Math.round(t.k)}</b> / ${S.goal} · ${S.days[k].steps} خطوة</span></div>`}).join('')||'<p class=m>لا بيانات بعد</p>'}</div>`}
+function set(){return `<h2>الإعدادات</h2><div class=card><b>هدفك اليومي</b><div class=g2 style=margin-top:8px><div><span class=m>سعرات</span><input id=sg1 type=number value=${S.goal}></div><div><span class=m>خطوات</span><input id=sg2 type=number value=${S.sg}></div></div><button class=b style=margin-top:10px onclick="sv()">حفظ</button></div>
+<div class=card><b>احسب هدفك تلقائيًا</b><div class=g2 style=margin-top:8px><select id=sx><option value=m>ذكر</option><option value=f>أنثى</option></select><input id=ag type=number placeholder="العمر"><input id=ht type=number placeholder="الطول سم"><input id=wt type=number placeholder="الوزن كغ"></div><select id=ac style=margin-top:8px><option value=1.2>خامل</option><option value=1.375>نشاط خفيف</option><option value=1.55 selected>نشاط متوسط</option><option value=1.725>نشاط عالٍ</option></select><select id=ob style=margin-top:8px><option value=-500>خسارة الوزن</option><option value=0 selected>تثبيت الوزن</option><option value=400>زيادة الوزن</option></select><button class=b style=margin-top:10px onclick="calc()">احسب</button></div>
+<div class=card><b>تحليل الصور بالذكاء الاصطناعي</b><p class=m>أنشئ مفتاح Gemini مجانًا من aistudio.google.com وألصقه هنا. يُحفظ على جهازك فقط.</p><input id=ky type=password placeholder="مفتاح API" value="${S.key}"><button class=b style=margin-top:10px onclick="S.key=$('#ky').value.trim();save();toast('تم الحفظ')">حفظ المفتاح</button></div>
+<div class=card><button class=b2 onclick="if(confirm('حذف كل البيانات؟')){localStorage.clear();location.reload()}">🗑 حذف كل البيانات</button></div>`}
+function sv(){S.goal=+$('#sg1').value||2000;S.sg=+$('#sg2').value||8000;save();toast('✓ تم الحفظ')}
+function calc(){const w=+$('#wt').value,h=+$('#ht').value,a=+$('#ag').value;if(!w||!h||!a)return toast('أكمل البيانات');const b=10*w+6.25*h-5*a+($('#sx').value=='m'?5:-161);S.goal=Math.round(b*$('#ac').value+ +$('#ob').value);save();toast('هدفك: '+S.goal+' سعرة');render()}
+function render(){nav();$('#app').innerHTML={home,add,act,his,set}[tab]();if(tab=='add')lst();scrollTo(0,0)}
+render();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
